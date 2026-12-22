@@ -40,7 +40,7 @@ Every Bitcoin block, in full, written into Solana and checked against Bitcoin's 
    - secret `L2B_KEEPER_KEY` (the poster wallet's secret key: set it yourself, never in the code)
    - secret `RPC_URL` or `HELIUS_API_KEY`
    - variables `START_HEIGHT`, `EVERY`, `L2B_CA`, `L2B_POOL` as needed
-5. After the first deploy, change `og:image` / `twitter:image` in `index.html` and `docs.html` to the absolute URL (`https://<domain>/og.jpg`) so X shows the card.
+5. Live at https://l2b-rho.vercel.app. `og:image` / `twitter:image` already point at https://l2b-rho.vercel.app/og.jpg; change them if a custom domain is added.
 
 ## Money
 
