@@ -1,0 +1,32 @@
+name: L2B poster
+# Writes the next Bitcoin blocks into Solana every 10 minutes. Runs never overlap.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+concurrency:
+  group: l2b-poster
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/poster.mjs
+        env:
+          L2B_KEEPER_KEY: ${{ secrets.L2B_KEEPER_KEY }}
+          RPC_URL: ${{ secrets.RPC_URL }}
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          START_HEIGHT: ${{ vars.START_HEIGHT }}
+          EVERY: ${{ vars.EVERY }}
+          CONFIRMATIONS: ${{ vars.CONFIRMATIONS }}
+          TPS: ${{ vars.TPS }}
+          PRIORITY_MICROLAMPORTS: ${{ vars.PRIORITY_MICROLAMPORTS }}
+          MIN_SOL: ${{ vars.MIN_SOL }}
+          L2B_CA: ${{ vars.L2B_CA }}
+          L2B_POOL: ${{ vars.L2B_POOL }}
