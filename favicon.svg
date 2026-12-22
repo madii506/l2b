@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14F195"/><stop offset=".5" stop-color="#3ED9D3"/><stop offset="1" stop-color="#9945FF"/></linearGradient></defs>
+<g transform="rotate(-14 32 32)"><path d="M3 32a29 8.5 0 0 1 58 0" fill="none" stroke="url(#r)" stroke-width="4" stroke-linecap="round" opacity=".85"/></g>
+<circle cx="32" cy="32" r="22.5" fill="#F7931A"/>
+<circle cx="32" cy="32" r="21.3" fill="none" stroke="#C2560B" stroke-width="1.6" opacity=".55"/>
+<path transform="rotate(14 32 32)" fill="#fff" d="M26.85 21.22V17H29.89V21.22ZM31.69 21.22V17H34.73V21.22ZM26.85 47V42.78H29.89V47ZM31.69 47V42.78H34.73V47ZM22.47 44V20H32.46Q35.12 20 36.96 20.77Q38.79 21.55 39.74 22.91Q40.68 24.28 40.68 26.08Q40.68 27.46 40.13 28.56Q39.58 29.65 38.58 30.38Q37.58 31.1 36.22 31.41V31.44Q37.72 31.53 38.93 32.26Q40.13 33 40.83 34.26Q41.53 35.52 41.53 37.22Q41.53 39.2 40.56 40.74Q39.58 42.27 37.72 43.14Q35.85 44 33.18 44ZM28.11 39.56H32.22Q33.81 39.56 34.71 38.83Q35.61 38.09 35.61 36.79Q35.61 35.92 35.2 35.29Q34.8 34.65 34.05 34.31Q33.31 33.96 32.26 33.96H28.11ZM28.11 29.75H31.91Q32.83 29.75 33.51 29.43Q34.18 29.1 34.54 28.5Q34.9 27.9 34.9 27.09Q34.9 25.88 34.1 25.16Q33.29 24.44 31.91 24.44H28.11Z"/>
+<g transform="rotate(-14 32 32)"><path d="M61 32a29 8.5 0 0 1-58 0" fill="none" stroke="url(#r)" stroke-width="4" stroke-linecap="round"/></g>
+</svg>

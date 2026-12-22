@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L2B · docs</title>
+<meta name="description" content="How L2B writes every Bitcoin block into Solana: the wire format, the addresses, the poster, the verifier, the API and the trust model.">
+<meta name="theme-color" content="#0E0A14">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="L2B · docs">
+<meta property="og:description" content="The wire format, the addresses, the poster, the verifier, the API and the trust model.">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/text-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/l2b.css?v=2">
+<link rel="stylesheet" href="/assets/css/docs.css?v=2">
+<script src="/assets/js/boot.js?v=2"></script>
+<script type="module" src="/assets/js/docs.js?v=2"></script>
+</head>
+<body class="docs">
+<canvas class="bg" id="bg" aria-hidden="true"></canvas>
+<nav class="nav solid" aria-label="Site">
+  <div></div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/#verify">Verify</a>
+    <a href="/#ledger">Ledger</a>
+    <a href="/docs" class="on">Docs</a>
+  </div>
+  <div></div>
+</nav>
+
+<div class="dz">
+  <aside class="dz-left" aria-label="Docs sections">
+    <p class="dz-g">Start</p>
+    <a href="#overview">Overview</a>
+    <a href="#start">Where to start</a>
+    <a href="#definition">What makes an L2</a>
+    <p class="dz-g">The format</p>
+    <a href="#format">The 20-byte label</a>
+    <a href="#transactions">One piece, one transaction</a>
+    <a href="#addresses">The addresses</a>
+    <a href="#seal">The seal</a>
+    <a href="#reading">Reading a block back</a>
+    <p class="dz-g">Checking</p>
+    <a href="#verification">What the verifier checks</a>
+    <a href="#poster">Running the poster</a>
+    <a href="#cost">What it costs</a>
+    <p class="dz-g">Using it</p>
+    <a href="#api">The API</a>
+    <a href="#trust">What you trust</a>
+    <p class="dz-g">Next</p>
+    <a href="#judge">Step 2: the judge</a>
+    <a href="#home">Step 3: the way home</a>
+    <a href="#faq">Builder questions</a>
+  </aside>
+
+  <main class="dz-main">
+    <header class="dz-head">
+      <p class="k">L2B &middot; docs</p>
+      <h1>Every Bitcoin block, in full, on Solana.</h1>
+      <p class="dz-lede">How L2B cuts a Bitcoin block into pieces, writes them into Solana, seals it, and how anyone reads it back and checks it against Bitcoin's own proof of work.</p>
+      <p class="dz-meta"><span>12 min read</span><span>&middot;</span><button type="button" id="copyLink">Copy link</button></p>
+    </header>
+
+    <section id="overview">
+      <p class="k">01 / Overview</p>
+      <h2>L2B in one page</h2>
+      <p>L2B carries Bitcoin's block data into Solana. For each Bitcoin block, an open program called the poster downloads the raw block, checks it against its own proof of work and merkle root, cuts it into 900-byte pieces and sends one Solana transaction per piece. When every piece has landed it sends a seal: one readable line with the block's hash, size, piece count and a SHA-256 of all its bytes.</p>
+      <p>Nothing is stored in Solana accounts and nothing is held in custody. The pieces are ordinary transactions in Solana's history, filed under addresses nobody has a key for, so any RPC with full history can list them and anyone can rebuild the block, byte for byte, and verify it again.</p>
+      <div class="callout"><b>STATUS</b><p>Step 1, the data, is built: the format, the verifier and the poster are written and tested on real Bitcoin blocks. The poster sends its first mainnet transaction when its wallet is funded. Steps 2 and 3 are designs, described at the end of this page.</p></div>
+    </section>
+
+    <section id="start">
+      <p class="k">02 / Where to start</p>
+      <h2>Where to start</h2>
+      <table class="t">
+        <tr><th>If you want to</th><th>Read</th></tr>
+        <tr><td>Check a Bitcoin block yourself, in your browser</td><td><a href="/#verify">Verify on the home page</a></td></tr>
+        <tr><td>Know exactly which bytes go into Solana</td><td><a href="#format">The 20-byte label</a> and <a href="#transactions">One piece, one transaction</a></td></tr>
+        <tr><td>Rebuild a block from Solana in your own code</td><td><a href="#addresses">The addresses</a> and <a href="#reading">Reading a block back</a></td></tr>
+        <tr><td>Run a poster of your own</td><td><a href="#poster">Running the poster</a></td></tr>
+        <tr><td>Know what could go wrong</td><td><a href="#trust">What you trust</a></td></tr>
+        <tr><td>Read live data</td><td><a href="#api">The API</a></td></tr>
+      </table>
+    </section>
+
+    <section id="definition">
+      <p class="k">03 / Definition</p>
+      <h2>What makes an L2</h2>
+      <p>On 17 January 2024 toly replied that sending all of Bitcoin's block data into Solana <a href="https://x.com/toly/status/1747421564616704501" target="_blank" rel="noopener">would make bitcoin a solana L2</a>. Under the bridge definition he uses, an L2 is not a brand or a separate chain. It is a bridge on another chain that can see the data, tell a real block from a fake one, and let people leave. Three parts:</p>
+      <table class="t">
+        <tr><th>Part</th><th>What it takes</th><th>L2B</th></tr>
+        <tr><td>1. The data</td><td>Every block, every byte, where Solana programs and users can read it</td><td><span class="status go">Built</span></td></tr>
+        <tr><td>2. The check</td><td>A Solana program that follows Bitcoin's headers by work and accepts only blocks whose bytes match their header</td><td><span class="status next">Next</span></td></tr>
+        <tr><td>3. The way home</td><td>An exit for SOL sent to Bitcoin that nobody can block</td><td><span class="status later">Later</span></td></tr>
+      </table>
+      <p>L2B is not affiliated with toly, Solana Labs, the Solana Foundation, Anza or anyone who works on Bitcoin.</p>
+    </section>
+
+    <section id="format">
+      <p class="k">04 / Format</p>
+      <h2>The 20-byte label</h2>
+      <p>Every piece starts with a label that says what it is. Numbers are little-endian, as Bitcoin and Solana store them.</p>
+      <table class="t mono-t">
+        <tr><th>Bytes</th><th>Field</th><th>Meaning</th></tr>
+        <tr><td>0&ndash;2</td><td>4C 32 42</td><td>The letters &ldquo;L2B&rdquo;</td></tr>
+        <tr><td>3</td><td>01</td><td>Format version</td></tr>
+        <tr><td>4&ndash;7</td><td>u32</td><td>Bitcoin block height</td></tr>
+        <tr><td>8&ndash;9</td><td>u16</td><td>This piece's number, from 0</td></tr>
+        <tr><td>10&ndash;11</td><td>u16</td><td>How many pieces the block has</td></tr>
+        <tr><td>12&ndash;19</td><td>8 bytes</td><td>The first 8 bytes of the block hash, as explorers print it</td></tr>
+      </table>
+      <p>The first label of block 413,567, which has 1,111 pieces:</p>
+      <div class="byte-row" aria-label="The label of block 413,567, piece 0"><span class="m">4C</span><span class="m">32</span><span class="m">42</span><span class="v">01</span><span class="h">7F</span><span class="h">4F</span><span class="h">06</span><span class="h">00</span><span class="i">00</span><span class="i">00</span><span class="n">57</span><span class="n">04</span><span class="p">00</span><span class="p">00</span><span class="p">00</span><span class="p">00</span><span class="p">00</span><span class="p">00</span><span class="p">00</span><span class="p">00</span></div>
+      <p>After the label come the next 900 bytes of the raw block, exactly as Bitcoin nodes store it. Piece <i>k</i> carries bytes 900<i>k</i> to 900<i>k</i>+899; the last piece is shorter. A block of <i>n</i> bytes has &lceil;<i>n</i>/900&rceil; pieces: 999,887 bytes make 1,111 pieces, the last one 887 bytes long.</p>
+    </section>
+
+    <section id="transactions">
+      <p class="k">05 / Transactions</p>
+      <h2>One piece, one transaction</h2>
+      <p>Each piece is the data of one instruction to the SPL Noop program (<code class="wrap">noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV</code>), which accepts any bytes and does nothing with them. The instruction lists two read-only accounts that are never written: the block's own address and the L2B tag. That is how the piece becomes findable.</p>
+      <table class="t">
+        <tr><th>Part</th><th>Bytes</th></tr>
+        <tr><td>Signature and its count</td><td>65</td></tr>
+        <tr><td>Message header</td><td>3</td></tr>
+        <tr><td>Addresses: poster, block address, L2B tag, Noop, compute budget (+ count)</td><td>161</td></tr>
+        <tr><td>Recent blockhash</td><td>32</td></tr>
+        <tr><td>Compute budget: unit limit and price</td><td>20</td></tr>
+        <tr><td>Instruction envelope</td><td>7</td></tr>
+        <tr><td>L2B label</td><td>20</td></tr>
+        <tr><td>Bitcoin bytes</td><td>900</td></tr>
+        <tr><td>Spare, under the 1,232-byte limit</td><td>24</td></tr>
+      </table>
+      <p>Measured from a real serialization: <b>1,208 bytes</b> with the compute budget instructions and <b>1,156 bytes</b> without them. The poster adds the compute budget only when a priority fee is set, and then asks for 6,000 compute units a piece.</p>
+      <div class="callout"><b>WHY NOOP</b><p>The Memo program rejects anything that is not valid UTF-8, and raw Bitcoin bytes are not text. Noop takes any bytes, costs a few hundred compute units, and writes nothing.</p></div>
+    </section>
+
+    <section id="addresses">
+      <p class="k">06 / Addresses</p>
+      <h2>The addresses</h2>
+      <p>Every address is made with Solana's <code>createWithSeed</code>: the SHA-256 of the system program's key (all zeros), a text seed and the Noop program's key. Nobody holds a private key for any of them, so nobody can sign with them or move anything to or from them. They exist as an index: ask any RPC for <code>getSignaturesForAddress</code> and it lists every transaction that mentioned one.</p>
+      <table class="t mono-t">
+        <tr><th>Seed</th><th>Address</th><th>What it lists</th></tr>
+        <tr><td>l2b:all</td><td class="wrap">EX3qSPHiN91RhVprnb2xfZJh4bvn3P1dHbDKMoHKBzVw</td><td>Every piece ever posted</td></tr>
+        <tr><td>l2b:seal</td><td class="wrap">A7zDF4xEStut4wCCzwWQCU8krRNStM3dkGu4h53cn41n</td><td>One seal per finished block</td></tr>
+        <tr><td>l2b:&lt;height&gt;</td><td>one per block</td><td>Every piece and the seal of that block</td></tr>
+      </table>
+      <div class="calc">
+        <label for="addrH">Block height</label>
+        <input id="addrH" type="text" inputmode="numeric" placeholder="e.g. 840000" autocomplete="off" spellcheck="false">
+        <code id="addrOut">&mdash;</code>
+      </div>
+      <p class="small">Computed in your browser with the same code the poster uses. Block 413,567 gives 5K8LFMRfav5iijTp4kyk7camsw8CFBa2SWjZX7zG4rr4, the same address <code>@solana/web3.js</code> derives.</p>
+    </section>
+
+    <section id="seal">
+      <p class="k">07 / Seal</p>
+      <h2>The seal</h2>
+      <p>When every piece of a block is confirmed, the poster sends one more transaction: a Memo with a single line of text, plus a Noop instruction that mentions the seal tag and the block's address. The real seal line for block 413,567:</p>
+      <pre><code>l2b seal v1 h=413567 hash=0000000000000000025aff8be8a55df8f89c77296db6198f272d6577325d4069 bytes=999887 chunks=1111 sha256=71964cee18c58675784846d498944b35daa41e36b6f65a7e8feb291def924cce</code></pre>
+      <p>The Memo instruction lists no accounts. If it did, the Memo program would require every one of them to sign, and nobody can sign for a seeded address.</p>
+    </section>
+
+    <section id="reading">
+      <p class="k">08 / Reading</p>
+      <h2>Reading a block back</h2>
+      <ol class="nl">
+        <li>Derive the block's address with the seed <code>l2b:&lt;height&gt;</code>.</li>
+        <li>Page through <code>getSignaturesForAddress</code> for it, 1,000 at a time.</li>
+        <li>Fetch each transaction with <code>getTransaction</code> (base64), and keep only those signed by the poster wallet. Anyone can mention an address; only the poster's pieces count.</li>
+        <li>Decode the Noop instruction data: check the &ldquo;L2B&rdquo; label, the height and the piece count.</li>
+        <li>Put the pieces in order. Duplicates are harmless; a missing piece means stop, never guess.</li>
+        <li>Check the SHA-256 of the joined bytes against the seal, then verify the bytes as a Bitcoin block.</li>
+      </ol>
+<pre><code>import * as F from 'https://&lt;this site&gt;/assets/js/l2bfmt.js';
+import { verifyBlock } from 'https://&lt;this site&gt;/assets/js/btc.js';
+
+const pieces = [];
+for (const tx of transactionsSignedByThePoster) {          // from getTransaction, base64
+  for (const ix of F.readTx(tx).ixs)
+    if (ix.program === F.NOOP) { const c = F.decodeChunk(ix.data); if (c &amp;&amp; c.height === height) pieces.push(c); }
+}
+const joined = F.joinChunks(pieces);                         // { ok, raw } or { ok: false, missing }
+const result = verifyBlock(joined.raw);                      // hash, merkle, witness, proof of work</code></pre>
+      <p>The home page does exactly this when you pick <b>From Solana</b> in the verifier.</p>
+    </section>
+
+    <section id="verification">
+      <p class="k">09 / Verification</p>
+      <h2>What the verifier checks</h2>
+      <ol class="nl">
+        <li><b>The header.</b> 80 bytes, hashed twice with SHA-256; byte-reversed, that is the block hash.</li>
+        <li><b>Every transaction.</b> Parsed from the raw bytes, SegWit included (marker 0x00, flag 0x01). The parse must end exactly at the last byte.</li>
+        <li><b>Transaction IDs.</b> Each transaction hashed twice, without its witness data.</li>
+        <li><b>The merkle root.</b> IDs hashed in pairs, level by level, an odd one out paired with itself, until one hash is left. It must equal the root in the header.</li>
+        <li><b>The SegWit commitment.</b> If any transaction has witness data, the coinbase must carry an output starting <code>6a24aa21a9ed</code> whose next 32 bytes equal SHA-256d(witness root &Vert; reserved value), where the witness root is built from every wtxid and the coinbase counts as 32 zero bytes (BIP141).</li>
+        <li><b>Proof of work.</b> The target is the mantissa of <i>bits</i> times 256<sup>exponent&minus;3</sup>; the hash must be at or under it.</li>
+        <li><b>Weight.</b> Base size &times; 3 + total size, at most 4,000,000.</li>
+      </ol>
+      <div class="callout"><b>NOTE 3</b><p>Not checked: scripts, signatures and the set of unspent coins. That is a full node's job. The verifier proves that these bytes are the block this header commits to and that the header carries real proof of work. Following the chain with the most work is step 2.</p></div>
+      <p>It is plain JavaScript with no dependencies, tested against <code>node:crypto</code> and on real blocks: mainnet 413,567, a mainnet SegWit block and a testnet SegWit block.</p>
+    </section>
+
+    <section id="poster">
+      <p class="k">10 / Poster</p>
+      <h2>Running the poster</h2>
+      <p>The poster is one Node script run by GitHub Actions every ten minutes. Each run claims creator fees once an hour, checks the wallet balance, finds the next block to post (the last sealed block plus <code>EVERY</code>), waits for its confirmations, verifies it, sends every piece that is not on Solana yet, confirms them, retries what failed for up to four rounds, then seals the block. A run that is cut short leaves nothing broken: the next run reads which pieces already landed and sends only the rest.</p>
+      <table class="t mono-t">
+        <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+        <tr><td>L2B_KEEPER_KEY</td><td>&mdash;</td><td>The poster wallet's secret key, as a GitHub secret. Never in the code.</td></tr>
+        <tr><td>RPC_URL / HELIUS_API_KEY</td><td>public RPC</td><td>Where to send and read transactions</td></tr>
+        <tr><td>START_HEIGHT</td><td>newest</td><td>First block, when nothing is sealed yet</td></tr>
+        <tr><td>EVERY</td><td>1</td><td>Post every Nth block; 6 is about one an hour</td></tr>
+        <tr><td>CONFIRMATIONS</td><td>2</td><td>Bitcoin confirmations to wait for</td></tr>
+        <tr><td>TPS</td><td>6</td><td>Pieces sent per second</td></tr>
+        <tr><td>PRIORITY_MICROLAMPORTS</td><td>0</td><td>Priority fee per compute unit when Solana is busy</td></tr>
+        <tr><td>MAX_SECONDS</td><td>500</td><td>Stop sending and leave the rest to the next run</td></tr>
+        <tr><td>MIN_SOL</td><td>0.02</td><td>Never spend below this balance</td></tr>
+        <tr><td>L2B_CA / L2B_POOL</td><td>&mdash; / pump</td><td>Claim the token's creator fees through PumpPortal</td></tr>
+        <tr><td>DRY / BLOCK_FILE</td><td>off</td><td>Build and measure every transaction without sending; use a local raw block</td></tr>
+      </table>
+<pre><code>DRY=1 BLOCK_FILE=block413567.raw START_HEIGHT=413567 node scripts/poster.mjs
+# block 413567 0000000000000000… 999887 bytes, 1557 txs, 1111 pieces, verified
+# DRY: 1111 pieces, largest tx 1156 bytes (limit 1232), seal tx 473 bytes, cost 0.00556 SOL</code></pre>
+    </section>
+
+    <section id="cost">
+      <p class="k">11 / Cost</p>
+      <h2>What it costs</h2>
+      <p>Solana charges 5,000 lamports for every signature, and every piece and every seal carries one. No accounts are created, so there is no rent.</p>
+      <pre><code>transactions = ceil(block bytes / 900) + 1
+lamports     = transactions &times; (5,000 + ceil(priority &times; 6,000 / 1,000,000))</code></pre>
+      <table class="t">
+        <tr><th>Example</th><th>Transactions</th><th>SOL</th></tr>
+        <tr><td>Block 413,567, 999,887 bytes</td><td>1,112</td><td>0.00556</td></tr>
+        <tr><td>A 1.6 MB block</td><td>about 1,779</td><td>about 0.0089</td></tr>
+        <tr><td>Every block for a day, 144 blocks at today's sizes</td><td>about 256,000</td><td>about 1.3</td></tr>
+        <tr><td>One block an hour (EVERY=6)</td><td>about 42,700</td><td>about 0.21</td></tr>
+      </table>
+      <p>The home page prices the last fifteen real blocks live, with a slider for the priority fee.</p>
+    </section>
+
+    <section id="api">
+      <p class="k">12 / API</p>
+      <h2>The API</h2>
+      <p>One read-only endpoint, <code>/api/l2b</code>, cached at the edge. Bitcoin comes from mempool.space with Blockstream as a fallback, the SOL price from Jupiter with Coinbase as a fallback, and L2B's own writes straight from a Solana RPC.</p>
+      <div class="api">
+        <div class="api-r" data-q="a=cfg"><code>?a=cfg</code><p>Addresses, format constants, the poster wallet's public key, token settings.</p><button type="button" class="chip">Try</button></div>
+        <div class="api-r" data-q="a=btc"><code>?a=btc</code><p>The newest block with its 80-byte header, the last 15 blocks, BTC and SOL prices, difficulty and hashrate.</p><button type="button" class="chip">Try</button></div>
+        <div class="api-r" data-q="a=block&amp;h=840000"><code>?a=block&amp;h=840000</code><p>One block by height or hash, with its header and confirmations.</p><button type="button" class="chip">Try</button></div>
+        <div class="api-r" data-q="a=ledger"><code>?a=ledger</code><p>Every seal the poster wallet has signed, newest first.</p><button type="button" class="chip">Try</button></div>
+        <div class="api-r" data-q="a=status"><code>?a=status</code><p>Poster balance, blocks sealed, and how far behind Bitcoin it is.</p><button type="button" class="chip">Try</button></div>
+        <div class="api-r" data-q="a=sol"><code>?a=sol</code><p>Solana's clock: the current slot, the measured slot time and transactions a second from the last performance samples, and the epoch. Feeds the two clocks on the home page.</p><button type="button" class="chip">Try</button></div>
+        <div class="api-r" data-q=""><code>?a=chunks&amp;h=&lt;height&gt;&amp;page=&lt;n&gt;</code><p>The pieces of one block, read back from Solana, 300 transactions per page, payloads in base64.</p></div>
+        <div class="api-r" data-q=""><code>?a=raw&amp;hash=&lt;block hash&gt;</code><p>The raw block bytes, for the verifier. Cached for a year: blocks never change.</p></div>
+      </div>
+      <pre id="apiOut" class="hide"></pre>
+    </section>
+
+    <section id="trust">
+      <p class="k">13 / Trust</p>
+      <h2>What you trust</h2>
+      <table class="t">
+        <tr><th>It cannot</th><th>So</th></tr>
+        <tr><td>The poster cannot change a block's bytes.</td><td>Every block is checked against its own proof of work and merkle root before it is posted, again in your browser, and next by a Solana program.</td></tr>
+        <tr><td>The poster can stop posting.</td><td>The gap shows on the ledger at once, and the poster is open code anyone can run against the same addresses.</td></tr>
+        <tr><td>The poster pays every fee.</td><td>Its wallet and balance are public. It stops itself before it runs dry.</td></tr>
+        <tr><td>Bitcoin can replace its newest blocks.</td><td>L2B waits for two confirmations, and every seal carries the block hash, so a replaced block shows up as a mismatch.</td></tr>
+        <tr><td>Ordinary RPCs do not keep all history.</td><td>The pieces are transactions, so archive RPCs return them; if one ever went missing everywhere, it can be posted again and the seal still checks it.</td></tr>
+        <tr><td>Step 1 alone is not a full L2.</td><td>The check (step 2) and the way home (step 3) complete it. This page says which parts are live.</td></tr>
+      </table>
+    </section>
+
+    <section id="judge">
+      <p class="k">14 / Step 2 &middot; design</p>
+      <h2>Step 2: the judge</h2>
+      <p>A Solana program that keeps Bitcoin's headers. For each new header it checks the proof of work with Solana's SHA-256 syscall, links it to its parent, applies the difficulty rules (a new target every 2,016 blocks, never more than four times easier or harder), and adds up the work, so it always knows which chain has the most work.</p>
+      <p>A block becomes <i>available</i> once its pieces are on Solana and hash, transaction by transaction, to the merkle root in an accepted header. That check is heavy for one transaction, so it is split across many: each transaction proves a slice of the tree and stores the slice's hash, until the root is reached.</p>
+      <p class="small">Design, not code yet. It is written here so the format above never has to change to support it.</p>
+    </section>
+
+    <section id="home">
+      <p class="k">15 / Step 3 &middot; design</p>
+      <h2>Step 3: the way home</h2>
+      <p>SOL locked in a Solana program gets a matching token on Bitcoin. To come back, the holder burns that token on Bitcoin and proves the burn to the judge with a merkle path into a block the judge has accepted. The program releases the SOL. No one can block that exit, because the judge only follows Bitcoin's proof of work.</p>
+      <p>The way out still needs trust: Bitcoin cannot read Solana, so creating the token on Bitcoin depends on whoever issues it. That limit stays written here until it is solved.</p>
+      <p class="small">Design, not code yet.</p>
+    </section>
+
+    <section id="faq">
+      <p class="k">16 / Questions</p>
+      <h2>Builder questions</h2>
+      <details><summary>Why transactions and not accounts?</summary><p>Accounts cost rent: about 6.96 SOL to keep a megabyte alive. Transaction data costs only the signature fee and stays in Solana's history, which is what a block archive needs.</p></details>
+      <details><summary>Why 900 bytes a piece?</summary><p>It is the largest round size that leaves room for the label, five addresses and the compute budget under Solana's 1,232-byte limit, with 24 bytes spare.</p></details>
+      <details><summary>Can someone post fake pieces to a block's address?</summary><p>Anyone can mention any address. Readers keep only transactions signed by the poster wallet, and even those must hash to the seal and then to the block's own header. A fake piece fails one of the three.</p></details>
+      <details><summary>What if a piece lands twice?</summary><p>Nothing breaks. Readers take one copy of each piece number, and the seal's SHA-256 confirms the result.</p></details>
+      <details><summary>Can I run a second poster?</summary><p>Yes. Point it at the same format with its own wallet; readers filter by the wallet they trust, so two posters never mix.</p></details>
+      <details><summary>Where is the code?</summary><p><code>assets/js/btc.js</code> (the verifier), <code>assets/js/l2bfmt.js</code> (the format), <code>scripts/poster.mjs</code> (the poster) and <code>api/l2b.js</code> (the API). The browser runs the same files the poster runs.</p></details>
+    </section>
+  </main>
+
+  <aside class="dz-right" aria-label="On this page">
+    <p class="dz-g">On this page</p>
+    <nav id="toc"></nav>
+    <p class="dz-g">Quick links</p>
+    <div class="quick">
+      <a href="/#verify">Verify a block</a>
+      <a href="/#ledger">The ledger</a>
+      <a href="https://x.com/toly/status/1747421564616704501" target="_blank" rel="noopener">toly's post</a>
+      <a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank" rel="noopener">BIP141</a>
+      <a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">The whitepaper</a>
+    </div>
+  </aside>
+</div>
+<p class="sr" aria-live="polite" id="say"></p>
+</body>
+</html>

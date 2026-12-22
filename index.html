@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L2B</title>
+<meta name="description" content="Bitcoin is now a Solana layer 2. Every Bitcoin block, in full, written into Solana and checked against Bitcoin's own proof of work.">
+<meta name="theme-color" content="#E8780F">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="L2B · Bitcoin is now a Solana layer 2">
+<meta property="og:description" content="Every Bitcoin block, in full, written into Solana and checked against Bitcoin's own proof of work.">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="L2B · Bitcoin is now a Solana layer 2">
+<meta name="twitter:description" content="Every Bitcoin block, in full, written into Solana and checked against Bitcoin's own proof of work.">
+<meta name="twitter:image" content="/og.jpg">
+<link rel="preload" href="/assets/fonts/disp-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/l2b.css?v=2">
+<script src="/assets/js/boot.js?v=2"></script>
+<script type="module" src="/assets/js/app.js?v=2"></script>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<canvas class="bg" id="bg" aria-hidden="true"></canvas>
+
+<nav class="nav" id="nav" aria-label="Sections">
+  <div></div>
+  <div class="nav-links">
+    <a href="#block">Block</a>
+    <a href="#seam">Seam</a>
+    <a href="#verify">Verify</a>
+    <a href="#ledger">Ledger</a>
+    <a href="#road">Road</a>
+    <a href="#token">$L2B</a>
+    <a href="/docs">Docs</a>
+  </div>
+  <div class="nav-end" id="navEnd"></div>
+</nav>
+
+<aside class="rail" id="rail" aria-hidden="true">
+  <div class="rail-line"><i id="railDot"></i></div>
+  <ol>
+    <li data-z="l2"><b>L2</b><span>Bitcoin</span></li>
+    <li data-z="seam"><b>&harr;</b><span>Seam</span></li>
+    <li data-z="l1"><b>L1</b><span>Solana</span></li>
+  </ol>
+  <p id="railNow">L2 · Bitcoin</p>
+</aside>
+
+<main>
+<!-- ============ L2 · BITCOIN ============ -->
+<header class="hero" id="top" data-bg="#E8780F" data-z="l2">
+  <canvas class="hero-gl" id="heroGl" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <p class="live hide" id="liveTip"><i></i><span id="liveTipText"></span></p>
+    <h1 class="hero-h" id="heroH"><span class="w">Bitcoin</span> <span class="w">is</span> <span class="w">now</span><br><span class="w">a</span> <em class="w">Solana</em> <span class="w">layer</span> <span class="w">2.</span></h1>
+    <p class="hero-p">Every Bitcoin block, in full, written into Solana's ledger. Every one checked against Bitcoin's own proof of work, in your browser, before you have to believe anything.</p>
+    <div class="hero-cta">
+      <a class="btn solid" href="#verify">Verify a block</a>
+      <a class="btn ghost" href="#seam">How it gets in <span aria-hidden="true">&darr;</span></a>
+    </div>
+  </div>
+  <a class="hero-down" href="#sentence" aria-label="Scroll down"><span></span></a>
+</header>
+
+<section class="band" id="sentence" data-bg="#CF640D" data-z="l2">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>L2</b> 01 &mdash; The sentence</p>
+    <div class="quote rv">
+      <p class="quote-q">&ldquo;&hellip;it would make bitcoin a solana&nbsp;L2.&rdquo;</p>
+      <p class="quote-by"><a href="https://x.com/toly/status/1747421564616704501" target="_blank" rel="noopener">toly, 17&nbsp;January&nbsp;2024 &nearr;</a></p>
+    </div>
+    <div class="cols2 rv">
+      <p class="lede">Someone suggested turning Solana into a Bitcoin L2. toly flipped it in one reply: send <em>all</em> of Bitcoin's block data into Solana and, by the definition some researchers use, Bitcoin becomes a Solana L2.</p>
+      <p class="lede soft">That definition says an L2 is not a brand or a separate chain. It is a bridge contract on another chain that can see the data, tell a real block from a fake one, and let people leave. Here is what that takes, and where L2B stands on each part.</p>
+    </div>
+    <div class="trio">
+      <article class="card rv">
+        <span class="card-n">1</span>
+        <h3>The data</h3>
+        <p>Every block, every byte, somewhere the other chain can read it. For L2B that is every Bitcoin block, cut into pieces and written into Solana's ledger by an open poster.</p>
+        <p class="tag go" id="step1Tag">Step 1 &middot; built, runs when funded</p>
+      </article>
+      <article class="card rv">
+        <span class="card-n">2</span>
+        <h3>The check</h3>
+        <p>Something that knows a real block from a fake: the proof of work in the header, and transactions that hash to the header's merkle root. Today it runs in your browser; next it runs in a Solana program.</p>
+        <p class="tag next">Step 2 &middot; next</p>
+      </article>
+      <article class="card rv">
+        <span class="card-n">3</span>
+        <h3>The way home</h3>
+        <p>An exit nobody can block. SOL sent over to Bitcoin must always be able to come back, by proving the burn on Bitcoin to a program on Solana.</p>
+        <p class="tag later">Step 3 &middot; later</p>
+      </article>
+    </div>
+    <div class="tl rv" aria-label="toly's L2 posts over the years">
+      <div class="tl-head"><h3>toly has called a lot of things a Solana L2</h3><a href="https://x.com/search?q=from%3Atoly%20%22solana%20L2%22&amp;src=typed_query&amp;f=top" target="_blank" rel="noopener">All of them on X &nearr;</a></div>
+      <div class="tl-track" id="tlTrack" tabindex="0">
+        <div class="tl-item"><time>21 Jun 2023</time><p>Ethereum, &ldquo;via the wormhole eigenlayer&rdquo;: a joke about bridges doing the work.</p></div>
+        <div class="tl-item"><time>2 Jul 2023</time><p>Asks whether Ethereum could be a Solana L2, and answers that L2s are bridge protocols.</p></div>
+        <div class="tl-item"><time>14 Jul 2023</time><p>Says Solana's own block data will be dumped into Ethereum the moment Ethereum can take it.</p></div>
+        <div class="tl-item hot"><time>17 Jan 2024</time><p>Bitcoin: send all of its block data into Solana and it becomes a Solana L2. <b>This one is L2B.</b></p></div>
+        <div class="tl-item"><time>31 Oct 2024</time><p>Writes down how to turn Ethereum into a Solana L2, in two steps.</p></div>
+        <div class="tl-item"><time>16 Sep 2025</time><p>&ldquo;Base is now a solana L2.&rdquo;</p></div>
+        <div class="tl-item"><time>16 Oct 2025</time><p>Calls Ethereum officially a Solana L2, once SOL needed a way home from Ethereum.</p></div>
+        <div class="tl-item"><time>3 Feb 2026</time><p>Wonders whether the Seeker phone counts, since it extends Solana's execution through secure hardware.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="block" data-bg="#A94B08" data-z="l2">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>L2</b> 02 &mdash; A block, opened up</p>
+    <h2 class="h2 rv">80 bytes hold <em>a whole block</em> together.</h2>
+    <p class="sub rv">Every Bitcoin block starts with an 80-byte header. Hash it twice and you get the block's name. Change one byte of one transaction and the merkle root changes, the header changes, and the hash is no longer low enough. That is the whole security model. Below is the newest block, live.</p>
+    <div class="hdr rv" id="hdr">
+      <div class="hdr-grid" id="hdrGrid" aria-label="The 80 bytes of the newest block header"></div>
+      <div class="hdr-legend" id="hdrLegend">
+        <button type="button" data-f="version"><i class="f-version"></i><b>Version</b><span>4 bytes</span></button>
+        <button type="button" data-f="prev"><i class="f-prev"></i><b>Previous block</b><span>32 bytes</span></button>
+        <button type="button" data-f="merkle"><i class="f-merkle"></i><b>Merkle root</b><span>32 bytes</span></button>
+        <button type="button" data-f="time"><i class="f-time"></i><b>Time</b><span>4 bytes</span></button>
+        <button type="button" data-f="bits"><i class="f-bits"></i><b>Bits</b><span>4 bytes</span></button>
+        <button type="button" data-f="nonce"><i class="f-nonce"></i><b>Nonce</b><span>4 bytes</span></button>
+      </div>
+      <div class="hdr-say" id="hdrSay"><p class="muted">Waiting for the newest block&hellip;</p></div>
+    </div>
+    <div class="hash rv" id="hashBox">
+      <div class="hash-steps">
+        <div class="hs"><span>header</span><code id="hsIn">&mdash;</code></div>
+        <div class="hs-arrow">SHA-256</div>
+        <div class="hs"><span>once</span><code id="hs1">&mdash;</code></div>
+        <div class="hs-arrow">SHA-256</div>
+        <div class="hs"><span>twice, byte-reversed: the block hash</span><code id="hs2" class="big">&mdash;</code></div>
+      </div>
+      <div class="hash-facts" id="hashFacts">
+        <div><span>Zero bits in front</span><b id="hfZeros">&mdash;</b></div>
+        <div><span>Target allowed</span><b id="hfTarget" class="mono">&mdash;</b></div>
+        <div><span>Hashes needed on average</span><b id="hfWork">&mdash;</b></div>
+        <div><span>Checked</span><b id="hfOk">&mdash;</b></div>
+      </div>
+    </div>
+    <div class="mine rv" id="mine">
+      <div class="mine-top">
+        <div class="mine-say">
+          <h3>Now try it yourself.</h3>
+          <p>Your browser takes the real header of the newest block and hashes it over and over, changing only the nonce, the way miners search. It will not find a block. The numbers say why.</p>
+        </div>
+        <div class="mine-ctl">
+          <button type="button" class="btn solid small" id="mineGo">Start mining</button>
+          <button type="button" class="btn ghost small" id="mineWin" disabled>Try the winning nonce</button>
+        </div>
+      </div>
+      <div class="mine-body">
+        <div class="mine-nums">
+          <div><span>Your speed</span><b id="mnRate">&mdash;</b></div>
+          <div><span>Hashes tried</span><b id="mnCount">&mdash;</b></div>
+          <div><span>Best so far</span><b id="mnBest">&mdash;</b></div>
+          <div><span>This block needed</span><b id="mnNeed">&mdash;</b></div>
+          <div><span>Your share of Bitcoin</span><b id="mnShare">&mdash;</b></div>
+          <div><span>To find it at your speed</span><b id="mnTime">&mdash;</b><i id="mnTimeSub"></i></div>
+        </div>
+        <div class="mine-side">
+          <div class="mine-meter"><div class="mine-bar"><i id="mnBar"></i></div><p id="mnBarTxt">Every hash is a lottery ticket. The best ticket so far is measured in zero bits.</p></div>
+          <ol class="mine-feed" id="mnFeed" aria-label="Hashes your browser just tried"></ol>
+        </div>
+      </div>
+    </div>
+    <div class="stats rv" id="tipStats">
+      <div><span>Height</span><b id="tsHeight">&mdash;</b></div>
+      <div><span>Found</span><b id="tsAgo">&mdash;</b></div>
+      <div><span>Transactions</span><b id="tsTxs">&mdash;</b></div>
+      <div><span>Size</span><b id="tsSize">&mdash;</b></div>
+      <div><span>Weight used</span><b id="tsWeight">&mdash;</b></div>
+      <div><span>Fees</span><b id="tsFees">&mdash;</b></div>
+      <div><span>Mined by</span><b id="tsPool">&mdash;</b></div>
+      <div><span>Next difficulty change</span><b id="tsRetarget">&mdash;</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE SEAM ============ -->
+<section class="seam" id="seam" data-bg="#5A2408" data-z="seam">
+  <div class="seam-pin">
+    <canvas class="seam-cv" id="seamCv" aria-hidden="true"></canvas>
+    <div class="seam-text">
+      <p class="eyebrow"><b>&harr;</b> 03 &mdash; Every byte</p>
+      <h2 class="h2">A Bitcoin block, cut into <em>Solana-sized</em> pieces.</h2>
+      <ol class="seam-steps" id="seamSteps">
+        <li><b id="ssSize">About 1.5 MB.</b> A Bitcoin block today, every transaction and every signature in it.</li>
+        <li><b>1,232 bytes.</b> The most one Solana transaction can carry, its own signature included.</li>
+        <li><b>900 bytes a piece.</b> L2B cuts the block into pieces and puts a 20-byte label on each: which block, which piece, out of how many.</li>
+        <li><b id="ssPieces">One transaction per piece.</b> Every piece is sent to that block's own Solana address, an address nobody holds a key for.</li>
+        <li><b>One seal.</b> When the last piece lands, a seal records the block's hash, its size and a SHA-256 of all its bytes.</li>
+        <li><b>Back again, byte for byte.</b> Anyone can read the pieces from Solana, put them in order, and hand Bitcoin's own block back to the verifier below.</li>
+      </ol>
+      <div class="seam-count" id="seamCount"><span>piece</span><b id="scN">0</b><span id="scOf">of &mdash;</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="piece" data-bg="#1E1017" data-z="seam">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>&harr;</b> 04 &mdash; One piece, opened up</p>
+    <h2 class="h2 rv">1,232 bytes, <em>every one accounted for.</em></h2>
+    <p class="sub rv">This is one L2B transaction at its largest, measured from a real serialization: the piece of Bitcoin is 900 bytes, the label is 20, and Solana's own envelope takes the rest. Hover a part to see what it is.</p>
+    <div class="anat rv" id="anat">
+      <div class="anat-bar" id="anatBar"></div>
+      <div class="anat-say" id="anatSay"><p class="muted">Hover or tap a part of the bar.</p></div>
+    </div>
+    <div class="label rv">
+      <h3>The 20-byte label</h3>
+      <div class="label-row" id="labelRow">
+        <div style="--w:3"><b>4C 32 42</b><span>&ldquo;L2B&rdquo;</span></div>
+        <div style="--w:1"><b>01</b><span>version</span></div>
+        <div style="--w:4"><b id="lbH">&mdash;</b><span>block height</span></div>
+        <div style="--w:2"><b>00 00</b><span>piece</span></div>
+        <div style="--w:2"><b id="lbT">&mdash;</b><span>pieces</span></div>
+        <div style="--w:8"><b id="lbP">&mdash;</b><span>first 8 bytes of the block hash</span></div>
+      </div>
+      <p class="note">Numbers are little-endian, the way Bitcoin and Solana both store them. Everything after the label is the next 900 bytes of the raw block.</p>
+    </div>
+    <div class="addrs rv">
+      <h3>The addresses</h3>
+      <p class="sub small">Derived with Solana's <code>createWithSeed</code> from the system program and a text seed. Nobody holds a key for any of them, so they work as a public index: ask any Solana RPC for every transaction that touched one.</p>
+      <div class="addr-list" id="addrList"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="cost" data-bg="#140D18" data-z="seam">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>&harr;</b> 05 &mdash; The cost</p>
+    <h2 class="h2 rv">What carrying Bitcoin <em>costs.</em></h2>
+    <p class="sub rv">Solana charges 5,000 lamports per signature, and every piece carries one. So the bill for a block is its size divided by 900, plus one for the seal, times 5,000 lamports. Here are the last blocks Bitcoin actually produced, priced live.</p>
+    <div class="costs rv">
+      <div class="cost-bars" id="costBars" aria-label="Recent Bitcoin blocks and what each costs to post"></div>
+      <div class="cost-side">
+        <div class="big-num"><span>Average block</span><b id="cbBlock">&mdash;</b><i id="cbBlockUsd"></i></div>
+        <div class="big-num"><span>A day, 144 blocks</span><b id="cbDay">&mdash;</b><i id="cbDayUsd"></i></div>
+        <div class="big-num"><span>A year</span><b id="cbYear">&mdash;</b><i id="cbYearUsd"></i></div>
+        <label class="slide">
+          <span>If Solana is busy: priority fee <b id="prioOut">0</b> micro-lamports per compute unit</span>
+          <input type="range" id="prio" min="0" max="200000" step="5000" value="0">
+        </label>
+        <p class="note">Each piece asks for 6,000 compute units when a priority fee is set. Prices: Bitcoin blocks from mempool.space, SOL from Jupiter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="clocks" data-bg="#100B17" data-z="seam">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>&harr;</b> 06 &mdash; Two clocks</p>
+    <h2 class="h2 rv">Bitcoin keeps time in blocks. <em>Solana keeps it in slots.</em></h2>
+    <p class="sub rv">Bitcoin aims for a block every ten minutes. Solana hands one validator a slot of about 400 milliseconds to produce a block, then moves on. To carry Bitcoin, the slow clock has to fit inside the fast one. Both run live below.</p>
+    <div class="clocks">
+      <article class="clock btc rv" id="ckBtc">
+        <div class="clock-face">
+          <svg viewBox="0 0 220 220" aria-hidden="true"><circle class="trk" cx="110" cy="110" r="96"/><circle class="arc" id="ckArc" cx="110" cy="110" r="96" pathLength="1000"/><circle class="arc2" id="ckArc2" cx="110" cy="110" r="84" pathLength="1000"/></svg>
+          <div class="clock-mid"><span id="ckBtcL">Since the last block</span><b id="ckBtcT">&mdash;</b><i>ten minutes on average</i></div>
+        </div>
+        <h3>Bitcoin &middot; about one block every ten minutes</h3>
+        <p>Blocks arrive at random, like raindrops. About 37% of gaps run past ten minutes, and the wait has no memory: the chance the next block lands in the coming minute is 9.5%, whether the last one came a minute ago or forty.</p>
+        <div class="gaps" id="ckGaps" aria-label="The gaps between the last Bitcoin blocks"></div>
+        <p class="note" id="ckGapsNote">The gaps between the last blocks appear here.</p>
+      </article>
+      <article class="clock sol rv" id="ckSol">
+        <div class="clock-face">
+          <canvas id="ckRing" aria-hidden="true"></canvas>
+          <div class="clock-mid"><span>Solana slot</span><b id="ckSlot">&mdash;</b><i id="ckSlotMs"></i></div>
+        </div>
+        <h3>Solana &middot; a slot every ~400 milliseconds</h3>
+        <p>In each slot one validator, the leader, may produce a block. The ring holds the last 150 slots, about a minute, and turns as new ones arrive.</p>
+        <div class="sol-facts">
+          <div><span>Transactions a second</span><b id="ckTps">&mdash;</b></div>
+          <div><span>Not votes</span><b id="ckNv">&mdash;</b></div>
+          <div><span>Epoch, done</span><b id="ckEp">&mdash;</b></div>
+        </div>
+      </article>
+    </div>
+    <div class="comb rv"><canvas id="combCv" aria-hidden="true"></canvas><div class="comb-leg"><span><i class="b"></i>Bitcoin blocks</span><span><i class="s"></i>Solana slots</span><span>The last ten minutes, now on the right</span></div></div>
+    <div class="stats rv" id="ckStats">
+      <div><span>Solana slots per Bitcoin block</span><b id="ksSlots">&mdash;</b></div>
+      <div><span>Transactions to carry the newest block</span><b id="ksPieces">&mdash;</b></div>
+      <div><span>Posting them at <i id="ksTps">6</i> a second</span><b id="ksTime">&mdash;</b></div>
+      <div><span>That, in Solana slots</span><b id="ksSpan">&mdash;</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ L1 · SOLANA ============ -->
+<section class="band" id="verify" data-bg="#0E0A14" data-z="l1">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>L1</b> 07 &mdash; Verify</p>
+    <h2 class="h2 rv">Don't trust this page. <em>Check the block.</em></h2>
+    <p class="sub rv">Pick a block. Your browser downloads every byte of it, re-hashes every transaction, rebuilds the merkle tree, checks the SegWit commitment and tests the proof of work against the header's own target. A plain-JavaScript SHA-256 does it all, and nothing leaves your machine.</p>
+    <div class="vf rv" id="vf">
+      <form class="vf-form" id="vfForm" autocomplete="off">
+        <input id="vfIn" type="text" inputmode="text" spellcheck="false" placeholder="Height or hash (empty = newest)">
+        <div class="seg" role="radiogroup" aria-label="Where the block comes from">
+          <button type="button" class="on" data-src="btc" role="radio" aria-checked="true">From Bitcoin</button>
+          <button type="button" data-src="sol" role="radio" aria-checked="false" aria-disabled="true" id="srcSol" title="Available once the first block is written to Solana">From Solana</button>
+        </div>
+        <button class="btn solid" type="submit" id="vfGo">Verify</button>
+      </form>
+      <div class="vf-famous" id="vfFamous">
+        <span>Or a famous one</span>
+        <button type="button" class="chip" data-h="0">Genesis &middot; 0</button>
+        <button type="button" class="chip" data-h="170">First payment &middot; 170</button>
+        <button type="button" class="chip" data-h="57043">Pizza &middot; 57,043</button>
+        <button type="button" class="chip" data-h="481824">SegWit &middot; 481,824</button>
+        <button type="button" class="chip" data-h="709632">Taproot &middot; 709,632</button>
+        <button type="button" class="chip" data-h="840000">Halving &middot; 840,000</button>
+      </div>
+      <div class="vf-body">
+        <ol class="vf-steps" id="vfSteps">
+          <li data-s="get"><i></i><b>Download</b><span>the raw block</span><em></em></li>
+          <li data-s="parse"><i></i><b>Parse</b><span>every transaction</span><em></em></li>
+          <li data-s="txids"><i></i><b>Hash</b><span>every transaction ID</span><em></em></li>
+          <li data-s="merkle"><i></i><b>Rebuild</b><span>the merkle tree</span><em></em></li>
+          <li data-s="witness"><i></i><b>Check</b><span>the SegWit commitment</span><em></em></li>
+          <li data-s="pow"><i></i><b>Test</b><span>the proof of work</span><em></em></li>
+        </ol>
+        <div class="vf-tree"><canvas id="vfTree" aria-hidden="true"></canvas><p class="vf-cap" id="vfCap">The merkle tree draws itself here.</p></div>
+      </div>
+      <div class="vf-out hide" id="vfOut"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ledger" data-bg="#120D1C" data-z="l1">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>L1</b> 08 &mdash; The ledger</p>
+    <h2 class="h2 rv">Bitcoin blocks, <em>written into Solana.</em></h2>
+    <p class="sub rv">Every finished block gets a seal on Solana. This list is read straight from those seals, and each row can be rebuilt from its pieces and verified, here, by you.</p>
+    <div class="poster rv" id="poster"></div>
+    <div class="ledger rv" id="ledgerList"></div>
+  </div>
+</section>
+
+<section class="band" id="budget" data-bg="#0E0A14" data-z="l1">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>L1</b> 09 &mdash; What a lie costs</p>
+    <h2 class="h2 rv">To fake a block, you'd have to <em>out-mine Bitcoin.</em></h2>
+    <p class="sub rv">A forged block has to carry real proof of work, or the first check fails. So the price of lying to L2B is the price of mining against the whole Bitcoin network, live below.</p>
+    <div class="stats four rv">
+      <div><span>Network hashrate</span><b id="bdHash">&mdash;</b></div>
+      <div><span>Difficulty</span><b id="bdDiff">&mdash;</b></div>
+      <div><span>Paid per block</span><b id="bdReward">&mdash;</b></div>
+      <div><span>That, in dollars</span><b id="bdUsd">&mdash;</b></div>
+    </div>
+    <div class="race rv">
+      <div class="race-txt">
+        <h3>The odds of catching up</h3>
+        <p>Section 11 of the Bitcoin whitepaper gives the chance that an attacker with a share <i>q</i> of the hashrate ever overtakes the honest chain from <i>z</i> blocks behind. L2B only posts a block once it has two confirmations, and the table shows why more is safer.</p>
+        <p class="note">Computed in your browser with Satoshi's formula: the Poisson sum, exactly as written in the paper.</p>
+      </div>
+      <table class="race-t" id="raceT"></table>
+      <div class="race-chart"><canvas id="raceCv" class="hot" aria-label="The chance an attacker catches up, by how many blocks behind they start"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="trust" data-bg="#120D1C" data-z="l1">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>L1</b> 10 &mdash; What you trust</p>
+    <h2 class="h2 rv">Every weak point, <em>named.</em></h2>
+    <div class="ct rv">
+      <div class="ct-row ct-head"><span>It cannot</span><span>So</span></div>
+      <div class="ct-row"><span>The poster cannot change a block's bytes.</span><span>Every block is checked against its own proof of work and merkle root before it is posted, here in your browser, and next by a Solana program.</span></div>
+      <div class="ct-row"><span>The poster can stop posting.</span><span>The ledger shows the gap the moment it happens, and the poster is open code anyone can run against the same addresses.</span></div>
+      <div class="ct-row"><span>The poster pays every fee.</span><span>Its wallet and balance are public on this page. It stops itself before it runs dry.</span></div>
+      <div class="ct-row"><span>Bitcoin can replace its newest blocks.</span><span>L2B waits for two confirmations, and every seal carries the block hash, so a replaced block shows up as a mismatch.</span></div>
+      <div class="ct-row"><span>Ordinary Solana RPCs do not keep all history.</span><span>The pieces are transactions, so they stay in Solana's full history on archive nodes; any archive RPC returns them.</span></div>
+      <div class="ct-row"><span>Step 1 alone is not a full L2.</span><span>The check (step 2) and the way home (step 3) complete it. This page says plainly which parts are live.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="road" data-bg="#0E0A14" data-z="l1">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>L1</b> 11 &mdash; The road</p>
+    <h2 class="h2 rv">Three steps to <em>a real L2.</em></h2>
+    <div class="road">
+      <article class="road-s rv">
+        <header><span>Step 1</span><b class="tag go">Built</b></header>
+        <h3>Every block, in full</h3>
+        <ul>
+          <li>Poster written: it verifies a block, cuts it into pieces, sends them, picks up where it stopped after an interruption, and seals the block.</li>
+          <li>Format and verification tested on real Bitcoin blocks. Its first mainnet block goes out when its wallet is funded.</li>
+          <li>Runs every 10 minutes on GitHub Actions, around 6 transactions a second.</li>
+          <li>Starts the moment its wallet is funded. Creator fees keep it funded.</li>
+        </ul>
+      </article>
+      <article class="road-s rv">
+        <header><span>Step 2</span><b class="tag next">Next</b></header>
+        <h3>The judge</h3>
+        <ul>
+          <li>A Solana program that stores Bitcoin headers and checks each one's proof of work with Solana's SHA-256 syscall.</li>
+          <li>Follows the chain with the most work, including every 2,016-block difficulty change.</li>
+          <li>Marks a block available once its pieces hash to the header's merkle root, on-chain.</li>
+        </ul>
+      </article>
+      <article class="road-s rv">
+        <header><span>Step 3</span><b class="tag later">Later</b></header>
+        <h3>The way home</h3>
+        <ul>
+          <li>Lock SOL on Solana; a token for it appears on Bitcoin.</li>
+          <li>Burn that token on Bitcoin, prove the burn to the judge, and the SOL comes back. No one can block that.</li>
+          <li>Creating the Bitcoin-side token still needs trust, because Bitcoin cannot read Solana. That stays written here.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="token" data-bg="#120D1C" data-z="l1">
+  <div class="wrap">
+    <p class="eyebrow rv"><b>L1</b> 12 &mdash; $L2B</p>
+    <h2 class="h2 rv">Creator fees <em>carry the blocks.</em></h2>
+    <div class="tok">
+      <div class="tok-txt rv">
+        <p class="lede">$L2B's creator fees go to the poster wallet, about once an hour. That wallet pays every Solana fee for every Bitcoin block. The more $L2B trades, the further Bitcoin is carried onto Solana.</p>
+        <p class="lede soft">The wallet that receives the fees is the same public wallet that signs every piece, so anyone can follow every lamport from a trade to a block on this page.</p>
+      </div>
+      <div class="tok-nums rv">
+        <div><span>Carrying every block costs</span><b id="tkDay">&mdash;</b><i>per day, at today's block sizes</i></div>
+        <div><span>Poster wallet</span><b id="tkBal">&mdash;</b><i id="tkWallet">no wallet yet</i></div>
+        <div><span>Blocks written</span><b id="tkBlocks">&mdash;</b><i>sealed on Solana</i></div>
+      </div>
+    </div>
+    <div class="tflow rv" id="tflow">
+      <svg class="tf-svg" aria-hidden="true"></svg>
+      <div class="tf-n"><b>Trades</b><span>Every buy and sell of $L2B</span></div>
+      <div class="tf-n"><b>Creator fee</b><span>pump.fun sets aside a share of each trade for the coin's creator</span></div>
+      <div class="tf-n"><b>Poster wallet</b><span>Claims the fees about once an hour</span><i id="tfBal">balance &mdash;</i></div>
+      <div class="tf-n"><b>Solana fees</b><span>5,000 lamports for every piece and every seal</span></div>
+      <div class="tf-n"><b>Bitcoin, on Solana</b><span>Every block in full, sealed, checkable on this page</span><i id="tfBlocks">no blocks yet</i></div>
+    </div>
+    <div class="ca rv" id="caStrip"></div>
+  </div>
+</section>
+
+<section class="band" id="faq" data-bg="#0E0A14" data-z="l1">
+  <div class="wrap narrow">
+    <p class="eyebrow rv"><b>L1</b> 13 &mdash; Questions</p>
+    <h2 class="h2 rv">Asked <em>first.</em></h2>
+    <div class="faq rv">
+      <details><summary>Is Bitcoin really a Solana L2 now?</summary><p>By the bridge definition toly pointed to, an L2 needs three things on the other chain: its data, a way to check that data, and an exit nobody can block. Step 1 delivers the data, every byte of every block. The check is step 2 and the exit is step 3. The road above says which are live, and this page will not call it finished before it is.</p></details>
+      <details><summary>Why every byte and not just the headers?</summary><p>Light clients that follow Bitcoin's headers already run on Solana, and they are useful: a header proves a block was mined. But a header does not make the block's contents available to anyone. toly's condition was all the block data, so L2B carries the whole block, signatures and all.</p></details>
+      <details><summary>Can the poster post a fake block?</summary><p>It could try, and everyone would see. A block's bytes must hash to the merkle root in its header, and that header must carry real proof of work. The poster checks both before it sends anything; the verifier on this page checks both again from the bytes on Solana; and the judge in step 2 will check them on-chain.</p></details>
+      <details><summary>What happens if Bitcoin reorganizes?</summary><p>L2B waits until a block has two confirmations before posting it. If a posted block is later replaced, its seal still carries the old hash, so the mismatch is visible and the replacement is posted at the same height.</p></details>
+      <details><summary>How long does Solana keep the pieces?</summary><p>Validators keep recent history; archive nodes keep all of it. The pieces are ordinary transactions, so they are part of Solana's permanent history and any RPC with full history returns them. If a piece ever went missing from every archive, the poster could post it again and the seal would still match.</p></details>
+      <details><summary>Does L2B touch anyone's bitcoin?</summary><p>No. L2B reads Bitcoin. It never holds, moves or wraps bitcoin. Step 3 is about SOL that someone chooses to send to Bitcoin, and its way back.</p></details>
+      <details><summary>Who said Bitcoin could be a Solana L2?</summary><p>toly, Solana's co-founder, in a reply on 17 January 2024. L2B is built from that sentence. L2B is not affiliated with toly, Solana Labs, the Solana Foundation, Anza, or anyone who works on Bitcoin, and none of them endorse it.</p></details>
+      <details><summary>Where is the code?</summary><p>The format, the poster, the API and the verifier are all described in the docs, line by line, and the verifier you just used is the same code the poster runs before it sends a byte.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="close" data-bg="#0B0810" data-z="l1">
+  <div class="flow hide" id="flow" aria-label="The newest Bitcoin blocks and what each becomes on Solana"><div class="flow-in" id="flowIn"></div></div>
+  <div class="wrap">
+    <p class="close-h">Every block. <em>In full.</em> On&nbsp;Solana.</p>
+    <div class="hero-cta center">
+      <a class="btn solid" href="#verify">Verify a block</a>
+      <a class="btn ghost" href="/docs">Read the docs</a>
+    </div>
+  </div>
+</section>
+</main>
+<p class="sr" aria-live="polite" id="say"></p>
+</body>
+</html>
