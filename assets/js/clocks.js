@@ -1,4 +1,4 @@
-// "Two clocks": Bitcoin's ten-minute blocks against Solana's 400 ms slots, both live.
+// "Two clocks": Bitcoin's ten-minute blocks against Solana's sub-second slots, both live and measured.
 import { chunkCount } from './l2bfmt.js';
 const $ = (s, r = document) => r.querySelector(s);
 const nf = (n, d = 0) => (n == null || !isFinite(n)) ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -41,6 +41,7 @@ export function startClocks(root, { api, btc, cfg }) {
       $('#ckNv', root).textContent = sol.nonVoteTps ? '≈ ' + nf(sol.nonVoteTps) : '—';
       $('#ckEp', root).textContent = sol.epoch ? `${nf(sol.epoch.epoch)} · ${nf(sol.epoch.slotIndex / sol.epoch.slotsInEpoch * 100, 0)}%` : '—';
       $('#ckSlotMs', root).textContent = sol.slotMs ? `${nf(sol.slotMs)} ms a slot, measured` : '';
+      if (sol.slotMs) { $('#ckSlotH', root).textContent = `a slot every ${nf(sol.slotMs)} milliseconds`; $('#ckRingSpan', root).textContent = `about ${nf(150 * sol.slotMs / 1000)} seconds`; }
     } else if (solErr) {
       $('#ckSlotMs', root).textContent = 'Solana could not be read right now';
     }
