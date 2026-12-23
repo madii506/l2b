@@ -79,7 +79,7 @@ const A = {
       keeper: KEEPER, tagAll: F.TAG_ALL(), tagSeal: F.TAG_SEAL(), noop: F.NOOP, memo: F.MEMO,
       header: F.HEADER, payload: F.PAYLOAD, txLimit: F.TX_LIMIT, baseFee: F.BASE_FEE,
       start: Number(env.START_HEIGHT) || null, every: Number(env.EVERY) || 1, confirmations: Number(env.CONFIRMATIONS) || 2, tps: Number(env.TPS) || 6,
-      ca: (env.L2B_CA || '').trim(), x: (env.L2B_X || '').trim(), pool: (env.L2B_POOL || 'pump').trim(),
+      ca: (env.L2B_CA || '4PcUWhSXJFnpszKZrrtpfvoPsqAiJQy6nCDyT9txZjmB').trim(), x: (env.L2B_X || '').trim(), pool: (env.L2B_POOL || 'raydium').trim(),
     };
   },
   async btc() {
